@@ -99,3 +99,4 @@ nav a{flex-direction:column;gap:1px;font-size:13px;color:var(--soft);padding:7px
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0))}header .in{min-height:50px}
 .sign{padding:12px;margin:8px 0 12px}.sign svg{width:140px}.quiz{padding-block:10px 30px}.quiz h2{margin:10px 0 12px}
 }
+.why p{margin-top:6px}.why .ans{font-size:17px}

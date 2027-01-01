@@ -111,6 +111,7 @@ nav a{flex-direction:column;gap:1px;font-size:13px;color:var(--soft);padding:7px
 body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0))}header .in{min-height:50px}
 .sign{padding:12px;margin:8px 0 12px}.sign svg{width:140px}.quiz{padding-block:10px 30px}.quiz h2{margin:10px 0 12px}
 }
+.why p{margin-top:6px}.why .ans{font-size:17px}
 
 </style>
 </head>
@@ -674,7 +675,7 @@ const topicBtn = (t, title, desc, qs, pic) => `<button class="topic" data-t="${t
 const ICON = { off: 'yield', row: 'cross', lights: 'lights', turn: 'nouturn', pass: 'nopass', speed: 'max50', park: 'nopark', share: 'bikex', bus: 'rail', fwy: 'exit', bad: 'slippery', lic: 'stop', law: 'noentry' };
 const practice = () => {
   const m = missed().length;
-  view.innerHTML = `<section><div class="in"><h2 tabindex="-1">Practice by topic</h2><p style="margin-top:8px;max-width:62ch">You see the answer and the reason after each question. New and missed questions come first.</p>
+  view.innerHTML = `<section><div class="in"><h2 tabindex="-1">Practice by topic</h2><p style="margin-top:8px;max-width:62ch">You see the correct answer and the reason after each question, or tap Show answer if you are not sure. New and missed questions come first.</p>
 <div class="row" style="margin-top:16px"><button class="btn" data-t="quick">Quick 10</button><button class="btn y" data-t="missed" ${m ? '' : 'disabled'}>${m ? `Missed questions (${m})` : 'No missed questions'}</button></div>
 <h3 style="margin-top:32px">Rules of the road</h3><div class="list">${TOPICS.map(t => { const qs = ruleQs.filter(q => q.topic === t[0]); return topicBtn(t[0], t[1], `${qs.length} questions, ${known(qs)} known`, qs, ICON[t[0]]); }).join('')}</div>
 <h3 style="margin-top:32px">Road signs</h3><div class="list">${topicBtn('allsigns', 'All signs', `${signQs.length} questions, ${known(signQs)} known`, signQs, 'yield')}${topicBtn('find', 'Find the sign', 'Read the meaning, pick the sign', null, 'round')}${Object.entries(SIGN_CATS).map(([c, n]) => { const qs = signQs.filter(q => q.topic === c); return topicBtn(c, n, `${qs.length} questions, ${known(qs)} known`, qs, qs[c === 'reg' ? 10 : c === 'warn' ? 3 : 0].pic); }).join('')}</div></div></section>`;
@@ -693,13 +694,13 @@ const quiz = () => {
 ${mock ? `<div class="dots">${R.items.slice(R.i < 20 ? 0 : 20, R.i < 20 ? 20 : 40).map((x, j) => { const k = j + (R.i < 20 ? 0 : 20); return `<button data-j="${k}" class="${x.pick !== null ? 'a' : ''}" ${k === R.i ? 'aria-current="true"' : ''} aria-label="Question ${j + 1}${x.pick !== null ? ', answered' : ''}"></button>`; }).join('')}</div>` : `<div class="bar"><i style="width:${100 * (R.i + (reveal ? 1 : 0)) / n}%"></i></div>`}
 <h2 tabindex="-1" id="qh">${q.q}</h2>${q.credit ? `<p class="soft" style="font-size:14px;margin:-8px 0 14px">${q.credit}</p>` : ''}${q.pic ? `<div class="sign">${sv(byKey[q.pic][5])}</div>` : ''}
 <div class="opts${q.pics ? ' pics' : ''}">${it.opts.map((_, i) => optHTML(q, it, i, reveal)).join('')}</div>
-<div aria-live="polite">${reveal ? `<div class="why${it.opts[it.pick] === q.right ? '' : ' no'}"><b>${it.opts[it.pick] === q.right ? 'Correct' : 'Not quite'}</b>${q.why}</div>` : ''}</div>
-<div class="qnav">${mock ? `<button class="btn g" id="prev" ${R.i ? '' : 'disabled'}>Back</button>` : '<span></span>'}<button class="btn" id="next" ${!mock && !reveal ? 'disabled' : ''}>${last ? (mock && open ? `Finish with ${open} blank` : 'See results') : 'Next'}</button></div></div>`;
+<div aria-live="polite">${reveal ? `<div class="why${it.pick < 0 || it.opts[it.pick] === q.right ? '' : ' no'}"><b>${it.pick < 0 ? 'Here is the answer' : it.opts[it.pick] === q.right ? 'Correct' : 'Not quite'}</b><p class="ans"><strong>Correct answer:</strong> ${q.pics ? `sign ${it.opts.indexOf(q.right) + 1}, outlined in green` : `${it.opts.indexOf(q.right) + 1}. ${q.right}`}</p><p><strong>Why:</strong> ${q.why}</p></div>` : ''}</div>
+<div class="qnav">${mock ? `<button class="btn g" id="prev" ${R.i ? '' : 'disabled'}>Back</button>` : reveal ? '<span></span>' : '<button class="btn g" id="peek">Show answer</button>'}<button class="btn" id="next" ${!mock && !reveal ? 'disabled' : ''}>${last ? (mock && open ? `Finish with ${open} blank` : 'See results') : 'Next'}</button></div></div>`;
   $('#quit').onclick = () => go('home');
   $$('.opt').forEach(b => b.onclick = () => choose(+b.dataset.o));
   $$('.dots button').forEach(b => b.onclick = () => step(+b.dataset.j));
   if (mock) $('#prev').onclick = () => step(R.i - 1);
-  $('#next').onclick = next;
+  $('#next').onclick = next; if ($('#peek')) $('#peek').onclick = () => choose(-1);   /* looking counts as missed, so the question comes back */
 };
 const choose = i => {
   const R = S.run, it = R.items[R.i]; if (!it || i >= it.opts.length || (R.kind !== 'mock' && it.pick !== null)) return;
@@ -723,7 +724,7 @@ const result = () => {
   view.innerHTML = `<section class="result${pass ? '' : ' f'}"><div class="in"><h2 tabindex="-1">${mock ? (pass ? 'You passed' : 'Not a pass yet') : `${sc()} of ${R.items.length} right`}</h2>
 ${mock ? `<div class="scores"><div><b>${s}/20</b>Road signs</div><div><b>${r}/20</b>Rules of the road</div></div><p style="margin-bottom:20px">${pass ? 'You reached 16 in both parts, which is the mark you need at DriveTest.' : `You need 16 in each part. Work on ${weak}, then try again.`}</p>` : `<p style="margin:12px 0 20px">${R.title}. ${bad.length ? 'Your missed questions are saved. Answer each one right twice to clear it.' : 'Nothing missed.'}</p>`}
 <div class="row">${bad.length ? '<button class="btn y" data-t="missed">Practise missed questions</button>' : ''}<button class="btn g" id="again">${mock ? 'Take another mock test' : 'More practice'}</button></div></div></section>
-${bad.length ? `<section><div class="in"><h2>What you missed</h2><div class="rev">${bad.map(it => { const q = BANK[it.id], k = q.pic || q.key; return `<article class="${k ? 'hs' : ''}">${k ? sv(byKey[k][5]) : ''}<div><h3>${q.q}</h3>${q.pics ? '' : `<p style="margin-top:6px"><b class="pass">Answer:</b> ${q.right}</p>${it.pick === null ? '<p class="soft">You left this blank.</p>' : `<p><b class="fail">You chose:</b> ${it.opts[it.pick]}</p>`}`}<p class="soft" style="margin-top:4px">${q.why}</p></div></article>`; }).join('')}</div></div></section>` : ''}`;
+${bad.length ? `<section><div class="in"><h2>What you missed</h2><div class="rev">${bad.map(it => { const q = BANK[it.id], k = q.pic || q.key; return `<article class="${k ? 'hs' : ''}">${k ? sv(byKey[k][5]) : ''}<div><h3>${q.q}</h3>${q.pics ? '' : `<p style="margin-top:6px"><b class="pass">Answer:</b> ${q.right}</p>${it.pick === null ? '<p class="soft">You left this blank.</p>' : it.pick < 0 ? '<p class="soft">You looked at the answer.</p>' : `<p><b class="fail">You chose:</b> ${it.opts[it.pick]}</p>`}`}<p class="soft" style="margin-top:4px">${q.why}</p></div></article>`; }).join('')}</div></div></section>` : ''}`;
   $('#again').onclick = mock ? startMock : () => go('practice');
 };
 
