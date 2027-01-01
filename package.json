@@ -1,0 +1,7 @@
+{
+  "name": "ontario-g1-prep",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "build": "node build.mjs", "test": "sh tests/run.sh" },
+  "devDependencies": { "playwright-core": "^1.50.0" }
+}
