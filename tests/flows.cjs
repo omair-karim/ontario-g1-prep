@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'),http=require('http'),fs=require('fs'),path=require('path');
-const dir=path.join(__dirname,'../dist/app'),tmp=require('os').tmpdir(),one='file://'+path.join(__dirname,'../dist/Ontario-G1-Prep.html');
+const dir=path.join(__dirname,'../docs'),tmp=require('os').tmpdir(),one='file://'+path.join(__dirname,'../dist/Ontario-G1-Prep.html');
 (async()=>{
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
 const T={'.html':'text/html','.js':'text/javascript','.png':'image/png','.webmanifest':'application/manifest+json'};

@@ -5,7 +5,9 @@ A web app to practise for the Ontario G1 knowledge test: mock tests, practice by
 ## Use it
 
 - **Computer:** open `dist/Ontario-G1-Prep.html` in a browser.
-- **Phone:** put the contents of `dist/app/` on any https web address, open it, then add it to the Home Screen.
+- **Phone:** open https://omair-karim.github.io/ontario-g1-prep/ and add it to the Home Screen (iPhone: Safari, Share, Add to Home Screen). After that it works offline.
+
+GitHub Pages serves the `docs/` folder on `main`, so a push updates the site.
 
 ## Change it
 
@@ -16,7 +18,7 @@ A web app to practise for the Ontario G1 knowledge test: mock tests, practice by
 | `src/signs*.js` | Signs, lights, markings and hand signals, drawn as SVG |
 | `src/app.js`, `src/style.css`, `src/index.html` | The app |
 
-Each rule question is `[topic, question, right answer, [three wrong answers], reason]`. Run `npm run build` after a change; it needs only Node.
+Each rule question is `[topic, question, right answer, [three wrong answers], reason]`. Run `npm run build` after a change; it needs only Node. It writes `docs/` and `dist/Ontario-G1-Prep.html`.
 
 To test, run `npm install`, then `npm test`. Set `CHROME` to the path of a Chrome or Chromium program.
 
